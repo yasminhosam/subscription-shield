@@ -6,11 +6,19 @@
         <option name="selectionMode" value="DROPDOWN" />
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="whenUiStateIsEmpty_emptyMessageIsDisplayed()">
+      <SelectionState runConfigName="whenUiStateIsSuccess_subscriptionDataIsDisplayed()">
         <option name="selectionMode" value="DROPDOWN" />
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="whenUiStateIsSuccess_subscriptionDataIsDisplayed()">
+      <SelectionState runConfigName="whenSwipeToDelete_subscriptionIsRemoved()">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="SubscriptionsContentTest">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="SubscriptionDaoTest">
         <option name="selectionMode" value="DROPDOWN" />
         <DialogSelection />
       </SelectionState>

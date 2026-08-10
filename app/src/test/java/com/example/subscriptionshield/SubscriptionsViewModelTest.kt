@@ -1,6 +1,8 @@
 package com.example.subscriptionshield
 
 import com.example.subscriptionshield.domain.model.BillingCycle
+import com.example.subscriptionshield.domain.model.Subscription
+import com.example.subscriptionshield.domain.usecase.CalculateTotalExpensesUseCase
 import com.example.subscriptionshield.ui.viewmodel.SubscriptionsUiState
 import com.example.subscriptionshield.ui.viewmodel.SubscriptionsViewModel
 import com.example.subscriptionshield.util.MainDispatcherRule
@@ -28,7 +30,7 @@ class SubscriptionsViewModelTest {
     fun setUp(){
 
         fakeRepository=FakeSubscriptionRepository()
-        viewModelTest= SubscriptionsViewModel(fakeRepository)
+        viewModelTest= SubscriptionsViewModel(fakeRepository, CalculateTotalExpensesUseCase())
     }
 
     @Test
@@ -66,8 +68,30 @@ class SubscriptionsViewModelTest {
 
         assertEquals(1, successState.subscriptions.size)
         assertEquals("Netflix", successState.subscriptions[0].name)
-        assertEquals(150.0, successState.subscriptions[0].price, 0.0) // الـ 0.0 ده نسبة الخطأ المقبولة في الـ Double
+        assertEquals(150.0, successState.subscriptions[0].price, 0.0)
         assertEquals(BillingCycle.MONTHLY, successState.subscriptions[0].cycle)
+    }
+
+    @Test
+    fun `when swipe to delete, subscription is removed from state `() =runTest {
+        backgroundScope.launch {
+            viewModelTest.uiState.collect {}
+        }
+        val testSubscription = Subscription(
+            name = "test",
+            price = 100.0,
+            cycle = BillingCycle.MONTHLY
+        )
+        fakeRepository.add(testSubscription)
+        advanceUntilIdle()
+
+        viewModelTest.deleteSubscription(testSubscription)
+        advanceUntilIdle()
+
+
+        val currentState = viewModelTest.uiState.value
+        assertEquals(SubscriptionsUiState.Empty, currentState)
+
     }
 
 }

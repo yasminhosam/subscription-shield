@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.subscriptionshield.domain.model.BillingCycle
 import com.example.subscriptionshield.domain.model.Subscription
 import com.example.subscriptionshield.domain.repository.SubscriptionRepository
+import com.example.subscriptionshield.domain.usecase.CalculateTotalExpensesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,18 +17,21 @@ import javax.inject.Inject
 sealed interface SubscriptionsUiState{
     object Loading: SubscriptionsUiState
     object Empty: SubscriptionsUiState
-    data class Success(val subscriptions: List<Subscription>) : SubscriptionsUiState
+    data class Success(val subscriptions: List<Subscription>,val totalMonthly: Double) : SubscriptionsUiState
 }
 @HiltViewModel
 class SubscriptionsViewModel @Inject constructor(
-    private val repository: SubscriptionRepository
+    private val repository: SubscriptionRepository,
+    private val calculateTotalExpenses: CalculateTotalExpensesUseCase
+
 ):ViewModel() {
     val uiState:StateFlow<SubscriptionsUiState> = repository.getAll()
         .map { list ->
             if (list.isEmpty()) {
                 SubscriptionsUiState.Empty
             } else {
-                SubscriptionsUiState.Success(list)
+                val total = calculateTotalExpenses(list)
+                SubscriptionsUiState.Success(list,total)
             }
         }
         .stateIn(
@@ -43,6 +47,12 @@ class SubscriptionsViewModel @Inject constructor(
                 cycle = cycle
             )
             repository.add(newSub)
+        }
+    }
+
+    fun deleteSubscription(subscription: Subscription) {
+        viewModelScope.launch {
+            repository.delete(subscription)
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.subscriptionshield.ui.screen
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,7 +41,10 @@ fun SubscriptionsScreen(
 
     SubscriptionsContent(
         uiState = uiState,
-        onAddClick = { showAddDialog = true }
+        onAddClick = { showAddDialog = true },
+        onDeleteClick = {subscription ->
+            viewModel.deleteSubscription(subscription)
+        }
     )
 }
 
@@ -48,7 +52,8 @@ fun SubscriptionsScreen(
 @Composable
 fun SubscriptionsContent(
     uiState: SubscriptionsUiState,
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    onDeleteClick: (Subscription) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -66,32 +71,74 @@ fun SubscriptionsContent(
             }
         }
     ) { paddingValues ->
-        Box(
+        Column (
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            contentAlignment = Alignment.Center
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
+
         ) {
             when (uiState) {
                 is SubscriptionsUiState.Loading -> CircularProgressIndicator()
                 is SubscriptionsUiState.Empty -> {
                     Text(
-                        text = "No subscriptions currently available. Add your first subscription!",
+                        text = "No subscriptions currently available. " +
+                                "Add your first subscription!",
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
+
                 is SubscriptionsUiState.Success -> {
+                    TotalExpensesCard(total = uiState.totalMonthly)
+
+                    Spacer(modifier = Modifier.height(16.dp))
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(uiState.subscriptions) { sub ->
-                            SubscriptionCard(subscription = sub)
+                        items(uiState.subscriptions, key = { it.name }) { sub ->
+                            SwipeToDeleteContainer(
+                                item = sub,
+                                onDelete = { onDeleteClick(it) }
+                            ) {subscription ->
+
+                            SubscriptionCard(subscription = subscription)
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun TotalExpensesCard(total: Double) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Total monthly expenses",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+
+                text = String.format("%.2f EGP", total),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
         }
     }
 }

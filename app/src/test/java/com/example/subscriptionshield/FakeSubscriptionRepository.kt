@@ -16,6 +16,11 @@ class FakeSubscriptionRepository:SubscriptionRepository {
     override suspend fun add(sub: Subscription) {
         subscriptionsFlow.update { currentList ->currentList+sub }
     }
+
+    override suspend fun delete(subscription: Subscription) {
+        subscriptionsFlow.update { currentList -> currentList - subscription  }
+    }
+
     fun populateWithDummyData(data: List<Subscription>) {
         subscriptionsFlow.value = data
     }

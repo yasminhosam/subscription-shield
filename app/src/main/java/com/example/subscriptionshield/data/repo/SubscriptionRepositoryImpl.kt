@@ -12,13 +12,14 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.collections.map
 
 
 class SubscriptionRepositoryImpl @Inject constructor(
     private val subscriptionDao: SubscriptionDao,
     private val ioDispatcher: CoroutineDispatcher
 ): SubscriptionRepository {
-    override  fun getAll(): Flow<List<Subscription>> {
+    override fun getAll(): Flow<List<Subscription>> {
         return subscriptionDao.getAll()
             .map { list -> list.map { entity -> entity.toDomain() } }
             .flowOn(ioDispatcher)
@@ -27,6 +28,12 @@ class SubscriptionRepositoryImpl @Inject constructor(
     override suspend fun add(sub: Subscription) {
         withContext(ioDispatcher) {
             subscriptionDao.add(sub.toEntity())
+        }
+    }
+
+    override suspend fun delete(subscription: Subscription) {
+        withContext(ioDispatcher) {
+            subscriptionDao.delete(subscription.toEntity())
         }
     }
 }
